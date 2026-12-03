@@ -69,13 +69,18 @@
     var svg = document.getElementById("growthSvg");
     var meta = document.getElementById("growthMeta");
     if (!svg) return;
-    var rows = document.querySelectorAll(".case-row");
-    // 按日期聚合，再按日期升序累计
+    // 日期来源：分析页用预生成的 GROWTH_DATES，首页用表格 data-date
+    var srcDates = window.GROWTH_DATES ? window.GROWTH_DATES.slice() : null;
     var byDate = {};
-    Array.prototype.forEach.call(rows, function (r) {
-      var d = r.getAttribute("data-date");
-      if (d) byDate[d] = (byDate[d] || 0) + 1;
-    });
+    if (srcDates) {
+      srcDates.forEach(function (d) { byDate[d] = (byDate[d] || 0) + 1; });
+    } else {
+      var rows = document.querySelectorAll(".case-row");
+      Array.prototype.forEach.call(rows, function (r) {
+        var d = r.getAttribute("data-date");
+        if (d) byDate[d] = (byDate[d] || 0) + 1;
+      });
+    }
     var dates = Object.keys(byDate).sort();
     if (!dates.length) return;
     var total = 0, pts = [];

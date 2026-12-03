@@ -226,8 +226,8 @@ table.profile .hl{color:var(--red-deep);font-family:var(--serif);font-size:1.02r
 /* ---------- 案件地理分布 ---------- */
 .geo{margin:0 0 2rem;background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);padding:1.4rem 1.5rem 1.2rem;box-shadow:var(--shadow)}
 .geo-body{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:1.5rem;align-items:start}
-.geo-map{width:100%;background:var(--surface-2);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
-.geo-map svg{width:100%;height:auto;display:block}
+.geo-map{width:100%;min-width:0;background:var(--surface-2);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.geo-map svg{width:100%;height:auto;aspect-ratio:1000 / 760;display:block}
 .geo-prov{fill:var(--mug-bg);stroke:var(--surface);stroke-width:1;transition:fill .15s}
 .geo-prov--has{fill:var(--red-tint-2);stroke:var(--red);stroke-width:1.2}
 .geo-prov:hover,.geo-prov:focus{fill:var(--red);cursor:pointer;outline:none}
@@ -246,6 +246,28 @@ table.profile .hl{color:var(--red-deep);font-family:var(--serif);font-size:1.02r
 .geo-list-tag{font-size:.72rem;color:var(--muted);background:var(--surface-2);border:1px solid var(--rule);border-radius:20px;padding:.05rem .45rem;white-space:nowrap}
 .geo-footnote{font-size:.78rem;color:var(--muted);line-height:1.7;margin-top:1rem;padding-top:.8rem;border-top:1px dashed var(--rule)}
 
+/* ---------- 虫害分析分页 ---------- */
+.analysis-hero{padding:3.4rem 0 1.6rem;max-width:820px}
+.analysis-hero .stats{margin:2rem 0 0}
+.geo-body--wide{grid-template-columns:minmax(0,2.4fr) minmax(280px,1fr);gap:1.8rem}
+.geo-body--wide .geo-side{max-height:640px}
+
+/* ---------- 宽屏 PC（≥1400px）：1910px 容器，一屏更多信息 ---------- */
+@media (min-width:1400px){
+  :root{--maxw:1910px}
+  .wrap{padding:0 2.4rem}
+  .case-table{font-size:.92rem}
+  .case-table thead th{padding:.62rem 1rem}
+  .case-table tbody td{padding:.6rem 1rem}
+  .stats{margin:1.6rem 0}
+  .stat{padding:.85rem 1.2rem}
+  .stat b{font-size:1.7rem}
+  .geo-body--wide{grid-template-columns:minmax(0,2.7fr) minmax(320px,1fr)}
+  .geo-body--wide .geo-map{width:min(100%,calc(70vh * 1000 / 760));margin:0 auto}
+  .geo-body--wide .geo-side{max-height:70vh}
+  .growth-chart{max-width:100%}
+}
+
 /* ---------- 响应式 ---------- */
 @media (max-width:760px){
   .meta-panel{grid-template-columns:1fr}
@@ -261,7 +283,8 @@ table.profile .hl{color:var(--red-deep);font-family:var(--serif);font-size:1.02r
   .growth{padding:1.1rem 1rem .8rem}
   .growth-chart .g-axis{font-size:16px}
   .geo{padding:1.1rem 1rem .9rem}
-  .geo-body{grid-template-columns:1fr;gap:1rem}
+  .analysis-hero{padding-top:2rem}
+  .geo-body,.geo-body--wide{grid-template-columns:1fr;gap:1rem}
   .geo-side{position:static;max-height:none}
   .geo-list{max-height:320px}
 }
