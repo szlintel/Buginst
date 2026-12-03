@@ -140,67 +140,133 @@
   function drawMap() {
     var svg = document.getElementById("geoSvg");
     if (!svg || !window.CHINA_MAP || !window.GEO_DATA) return;
-    var NS = "http://www.w3.org/2000/svg";
     var map = window.CHINA_MAP, geo = window.GEO_DATA;
-    var regionTitle = document.getElementById("geoRegionTitle");
-    var regionCount = document.getElementById("geoRegionCount");
-    var list = document.getElementById("geoList");
-    var hint = document.getElementById("geoDefaultHint");
+    // 地图高度 +20%：viewBox 1000×912，所有 y 坐标等比放大 1.2（图形不变形）
+    var SY = 1.2;
+    function scaleY(d) { return d.replace(/(-?\d+\.?\d*)\s+(-?\d+\.?\d*)/g, function (m, x, y) { return x + " " + (parseFloat(y) * SY).toFixed(1); }); }
 
     // 按省份聚合人员
     var byProv = {};
     geo.forEach(function (p) { (byProv[p.prov] = byProv[p.prov] || []).push(p); });
-    var provNames = Object.keys(byProv);
 
-    // 侧栏渲染
-    function showRegion(name) {
+    // 兼容分析页侧栏（若存在）
+    var regionTitle = document.getElementById("geoRegionTitle");
+    var regionCount = document.getElementById("geoRegionCount");
+    var sideList = document.getElementById("geoList");
+    var hint = document.getElementById("geoDefaultHint");
+    function fillSide(name) {
+      if (!sideList) return;
       var people = name === "__all__" ? geo : (byProv[name] || []);
-      regionTitle.textContent = name === "__all__" ? "全部地区" : name;
-      regionCount.textContent = people.length + " 人";
+      if (regionTitle) regionTitle.textContent = name === "__all__" ? "全部地区" : name;
+      if (regionCount) regionCount.textContent = people.length + " 人";
       if (hint) hint.style.display = "none";
-      list.innerHTML = "";
-      if (!people.length) return;
+      sideList.innerHTML = "";
       people.forEach(function (p) {
         var li = document.createElement("li");
         var a = document.createElement("a");
         a.href = "posts/" + p.no + "/";
         a.textContent = p.name;
-        a.title = p.no;
         li.appendChild(a);
-        var s = document.createElement("span");
-        s.className = "geo-list-tag";
-        s.textContent = p.prov;
-        li.appendChild(s);
-        list.appendChild(li);
+        sideList.appendChild(li);
       });
     }
-    showRegion("__all__");
+    fillSide("__all__");
 
-    // 绘制省份
+    // 绘制省份 + 圆点
     var parts = [];
     map.forEach(function (pr) {
       var has = byProv[pr.n] ? byProv[pr.n].length : 0;
       var cls = "geo-prov" + (has ? " geo-prov--has" : "");
-      parts.push('<path d="' + pr.p + '" class="' + cls + '" data-prov="' + pr.n + '"><title>' + pr.n + (has ? "：" + has + " 人" : "") + '</title></path>');
+      parts.push('<path d="' + scaleY(pr.p) + '" class="' + cls + '" data-prov="' + pr.n + '"></path>');
     });
-    // 人员圆点：按省份中心堆叠（境外单列）
-    var placed = {};
     geo.forEach(function (p) {
-      var key = p.prov;
-      placed[key] = (placed[key] || 0) + 1;
-      var off = (placed[key] - 1) * 0; // 同省复用一点，避免堆叠混乱
-      var cx = p.xy[0], cy = p.xy[1];
-      parts.push('<circle cx="' + cx + '" cy="' + cy + '" r="' + (p.prov === "境外" ? 7 : 6) + '" class="geo-dot' + (p.prov === "境外" ? " geo-dot--oversea" : "") + '" data-prov="' + p.prov + '"><title>' + p.name + "（" + p.prov + "）</title></circle>");
+      parts.push('<circle cx="' + p.xy[0] + '" cy="' + (p.xy[1] * SY).toFixed(1) + '" r="' + (p.prov === "境外" ? 7 : 6) + '" class="geo-dot' + (p.prov === "境外" ? " geo-dot--oversea" : "") + '" data-prov="' + p.prov + '" data-no="' + p.no + '"></circle>');
     });
     svg.innerHTML = parts.join("");
 
-    // hover 交互
+    // tooltip
+    var tip = document.getElementById("geoTooltip");
+    function showTip(name, evt) {
+      if (!tip) return;
+      var people = byProv[name] || [];
+      if (!people.length) { tip.hidden = true; return; }
+      var names = people.slice(0, 10).map(function (p) { return p.name; }).join("、");
+      if (people.length > 10) names += " 等";
+      tip.innerHTML = "<b>" + name + " · " + people.length + " 人</b><span>" + names + "</span>";
+      tip.hidden = false;
+      if (evt) {
+        var box = svg.getBoundingClientRect();
+        var x = evt.clientX - box.left + 12, y = evt.clientY - box.top + 12;
+        tip.style.left = Math.min(x, box.width - tip.offsetWidth - 8) + "px";
+        tip.style.top = Math.min(y, box.height - tip.offsetHeight - 8) + "px";
+      }
+    }
+    function hideTip() { if (tip) tip.hidden = true; }
+
+    // modal 通用开关
+    function openModal(id) { var m = document.getElementById(id); if (m) { m.hidden = false; document.body.style.overflow = "hidden"; } }
+    function closeModals() {
+      ["geoModal", "detailModal"].forEach(function (id) { var m = document.getElementById(id); if (m) m.hidden = true; });
+      document.body.style.overflow = "";
+      var d = document.getElementById("detailBody"); if (d) d.innerHTML = '<p class="modal-loading">正在载入档案…</p>';
+    }
+    document.querySelectorAll("[data-close]").forEach(function (el) { el.addEventListener("click", closeModals); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModals(); });
+
+    // 点击省份 → 人员列表弹窗
+    function openPeople(name) {
+      var people = byProv[name] || [];
+      var title = document.getElementById("modalTitle");
+      var cnt = document.getElementById("modalCount");
+      var ul = document.getElementById("modalList");
+      if (!ul) return;
+      if (title) title.textContent = name + " · 涉案人员";
+      if (cnt) cnt.textContent = people.length + " 人";
+      ul.innerHTML = "";
+      people.forEach(function (p) {
+        var li = document.createElement("li");
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "modal-person";
+        btn.textContent = p.name;
+        btn.setAttribute("data-no", p.no);
+        btn.addEventListener("click", (function (no, nm) {
+          return function () { openDetail(no, nm); };
+        })(p.no, p.name));
+        li.appendChild(btn);
+        ul.appendChild(li);
+      });
+      openModal("geoModal");
+    }
+    // 点击人员 → 详情弹窗（iframe 载入档案页）
+    function openDetail(no, name) {
+      var t = document.getElementById("detailTitle");
+      var link = document.getElementById("detailLink");
+      var body = document.getElementById("detailBody");
+      var url = "posts/" + no + "/";
+      if (t) t.textContent = name;
+      if (link) link.href = url;
+      if (body) {
+        body.innerHTML = "";
+        var frame = document.createElement("iframe");
+        frame.src = url;
+        frame.className = "modal-frame";
+        frame.title = name + " 档案详情";
+        body.appendChild(frame);
+      }
+      openModal("detailModal");
+    }
+
+    // 事件绑定
     var regions = Array.prototype.slice.call(svg.querySelectorAll("[data-prov]"));
     regions.forEach(function (el) {
-      el.addEventListener("mouseenter", function () { showRegion(el.getAttribute("data-prov")); });
-      el.addEventListener("focus", function () { showRegion(el.getAttribute("data-prov")); });
+      var name = el.getAttribute("data-prov");
+      el.addEventListener("mouseenter", function (e) { showTip(name, e); fillSide(name); });
+      el.addEventListener("mousemove", function (e) { showTip(name, e); });
+      el.addEventListener("mouseleave", function () { hideTip(); fillSide("__all__"); });
+      el.addEventListener("click", function () { openPeople(name); });
     });
-    svg.addEventListener("mouseleave", function () { showRegion("__all__"); });
+    svg.addEventListener("mouseleave", hideTip);
   }
   drawMap();
 

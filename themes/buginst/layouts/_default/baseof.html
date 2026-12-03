@@ -24,8 +24,8 @@
       </span>
     </a>
     <nav class="site-nav">
-      <a href="{{ "/" | relURL }}"{{ if .IsHome }} class="active"{{ end }}>档案索引</a>
-      <a href="{{ "/analysis/" | relURL }}"{{ if eq .Section "analysis" }} class="active"{{ end }}>虫害分析</a>
+      <a href="{{ "/" | relURL }}"{{ if .IsHome }} class="active"{{ end }}>虫害分析</a>
+      <a href="{{ "/archives/" | relURL }}"{{ if eq .Section "archives" }} class="active"{{ end }}>档案索引</a>
       <a href="#about">关于本库</a>
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换明暗主题" title="切换主题（自动 / 亮 / 暗）">
         <span id="themeIcon">◐</span>
@@ -55,8 +55,6 @@
 {{ if or .IsHome (eq .Section "analysis") }}
 <script src="{{ "js/china-paths.js" | relURL }}" defer></script>
 <script src="{{ "js/geo-data.js" | relURL }}" defer></script>
-{{ end }}
-{{ if eq .Section "analysis" }}
 <script src="{{ "js/growth-data.js" | relURL }}" defer></script>
 {{ end }}
 <script src="{{ "js/app.js" | relURL }}" defer></script>
