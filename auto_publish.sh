@@ -34,16 +34,23 @@ else
 fi
 
 # ---------- 2. 检测是否有新内容 / 未推送提交 ----------
+# 判据（不依赖 origin/main 引用，因为 push 走镜像 URL 不会更新它）：
+#   a) content/posts/ 有未提交变更；
+#   b) 或 HEAD 与 .last_pushed 记录的上次成功推送 commit 不同（覆盖主题等所有已提交改动）。
 CHANGES=$(git status --porcelain -- content/posts/ | wc -l | tr -d ' ')
-# push 走镜像 URL 不会自动更新 origin/main，成功后用 update-ref 同步；
-# 这里据此判断是否存在「上次 push 失败遗留的未推送提交」。
-UNPUSHED=$(git rev-list --count refs/remotes/origin/main..HEAD 2>/dev/null || echo 0)
+LAST=""
+[ -f .last_pushed ] && LAST=$(cat .last_pushed 2>/dev/null | tr -d ' ')
+HEAD_SHA=$(git rev-parse HEAD 2>/dev/null || echo "")
+UNPUSHED=0
+if [ -n "$HEAD_SHA" ] && [ "$LAST" != "$HEAD_SHA" ]; then
+  UNPUSHED=1
+fi
 
 if [ "$CHANGES" -eq 0 ] && [ "$UNPUSHED" -eq 0 ]; then
-  log INFO "content/posts/ 无变更、无未推送提交 → 无新内容，跳过发布"
+  log INFO "posts 无变更、无待推送提交（HEAD 与上次推送一致）→ 无新内容，跳过发布"
   exit 0
 fi
-log INFO "posts 变更=$CHANGES，未推送提交=$UNPUSHED → $([ "$DRY_RUN" -eq 1 ] && echo '[dry-run] 预演' || echo '开始发布')"
+log INFO "posts 变更=$CHANGES，待推送=$UNPUSHED → $([ "$DRY_RUN" -eq 1 ] && echo '[dry-run] 预演' || echo '开始发布')"
 
 # ---------- 3. 构建 ----------
 if command -v hugo >/dev/null 2>&1; then HUGO=hugo; elif [ -x ./node_modules/.bin/hugo ]; then HUGO=./node_modules/.bin/hugo; else log ERROR "未找到 hugo"; exit 1; fi
@@ -61,13 +68,13 @@ $WRANGLER pages deploy public --project-name=buginst --branch=main
 log INFO "主站已部署 → https://buginst.pages.dev"
 
 # ---------- 5. 发备站 GitHub Pages（走镜像，PAT 从 .env 读） ----------
-if [ "$CHANGES" -gt 0 ]; then
-  git add -- content/posts/
-  git commit -m "auto: 每日管线自动发布 $(date +%F)"
-fi
 if [ "$HAS_PAT" -eq 1 ]; then
+  if [ "$CHANGES" -gt 0 ]; then
+    git add -- content/posts/
+    git commit -m "auto: 每日管线自动发布 $(date +%F)"
+  fi
   git push "https://szlintel:${GITHUB_PAT}@gh.524444.cn/szlintel/Buginst.git" main
-  git update-ref refs/remotes/origin/main HEAD   # 同步跟踪引用，供下次判重
+  git rev-parse HEAD > .last_pushed   # 记录本次成功推送的 commit，供下次判重
   log INFO "备站已推送 → 触发 GitHub Pages 构建 https://szlintel.github.io/Buginst/"
 else
   log WARN "备站未同步：.env 缺少 GITHUB_PAT（主站已发布）。补齐 PAT 后重跑即可。"
