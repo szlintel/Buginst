@@ -223,6 +223,29 @@ table.profile .hl{color:var(--red-deep);font-family:var(--serif);font-size:1.02r
 .lg-line{display:inline-block;width:20px;height:3px;border-radius:2px;background:var(--red)}
 .growth-legend-meta{font-variant-numeric:tabular-nums}
 
+/* ---------- 案件地理分布 ---------- */
+.geo{margin:0 0 2rem;background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);padding:1.4rem 1.5rem 1.2rem;box-shadow:var(--shadow)}
+.geo-body{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:1.5rem;align-items:start}
+.geo-map{width:100%;background:var(--surface-2);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.geo-map svg{width:100%;height:auto;display:block}
+.geo-prov{fill:var(--mug-bg);stroke:var(--surface);stroke-width:1;transition:fill .15s}
+.geo-prov--has{fill:var(--red-tint-2);stroke:var(--red);stroke-width:1.2}
+.geo-prov:hover,.geo-prov:focus{fill:var(--red);cursor:pointer;outline:none}
+.geo-dot{fill:var(--red);stroke:var(--surface);stroke-width:1.5;cursor:pointer;transition:r .12s}
+.geo-dot--oversea{fill:var(--red-deep)}
+.geo-dot:hover{r:9}
+.geo-side{position:sticky;top:80px;max-height:560px;display:flex;flex-direction:column}
+.geo-side-head{display:flex;align-items:baseline;justify-content:space-between;gap:.8rem;padding-bottom:.6rem;border-bottom:2px solid var(--red)}
+.geo-side-head h3{font-family:var(--serif);font-size:1.15rem;font-weight:800;color:var(--ink)}
+.geo-side-head span{font-size:.85rem;color:var(--red-deep);font-weight:700;white-space:nowrap}
+.geo-side-hint{font-size:.85rem;color:var(--muted);line-height:1.7;padding:.7rem 0;margin:0}
+.geo-list{list-style:none;overflow-y:auto;flex:1}
+.geo-list li{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.42rem .2rem;border-bottom:1px solid var(--rule)}
+.geo-list a{font-size:.92rem;color:var(--ink);text-decoration:none;font-weight:600}
+.geo-list a:hover{color:var(--red-deep)}
+.geo-list-tag{font-size:.72rem;color:var(--muted);background:var(--surface-2);border:1px solid var(--rule);border-radius:20px;padding:.05rem .45rem;white-space:nowrap}
+.geo-footnote{font-size:.78rem;color:var(--muted);line-height:1.7;margin-top:1rem;padding-top:.8rem;border-top:1px dashed var(--rule)}
+
 /* ---------- 响应式 ---------- */
 @media (max-width:760px){
   .meta-panel{grid-template-columns:1fr}
@@ -237,6 +260,10 @@ table.profile .hl{color:var(--red-deep);font-family:var(--serif);font-size:1.02r
   .brand-sub{display:none}
   .growth{padding:1.1rem 1rem .8rem}
   .growth-chart .g-axis{font-size:16px}
+  .geo{padding:1.1rem 1rem .9rem}
+  .geo-body{grid-template-columns:1fr;gap:1rem}
+  .geo-side{position:static;max-height:none}
+  .geo-list{max-height:320px}
 }
 @media (max-width:520px){
   .col-no{display:none}
@@ -247,6 +274,6 @@ table.profile .hl{color:var(--red-deep);font-family:var(--serif);font-size:1.02r
 /* ---------- 打印 ---------- */
 @media print{
   .site-header,.progress,.post-nav,.back,.theme-toggle{display:none}
-  .growth{box-shadow:none}
+  .growth,.geo{box-shadow:none}
   body{background:#fff}
 }

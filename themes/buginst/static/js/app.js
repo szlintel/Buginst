@@ -131,6 +131,74 @@
   }
   drawGrowth();
 
+  /* ---------- 案件地理分布图（内联 SVG，hover 列人员） ---------- */
+  function drawMap() {
+    var svg = document.getElementById("geoSvg");
+    if (!svg || !window.CHINA_MAP || !window.GEO_DATA) return;
+    var NS = "http://www.w3.org/2000/svg";
+    var map = window.CHINA_MAP, geo = window.GEO_DATA;
+    var regionTitle = document.getElementById("geoRegionTitle");
+    var regionCount = document.getElementById("geoRegionCount");
+    var list = document.getElementById("geoList");
+    var hint = document.getElementById("geoDefaultHint");
+
+    // 按省份聚合人员
+    var byProv = {};
+    geo.forEach(function (p) { (byProv[p.prov] = byProv[p.prov] || []).push(p); });
+    var provNames = Object.keys(byProv);
+
+    // 侧栏渲染
+    function showRegion(name) {
+      var people = name === "__all__" ? geo : (byProv[name] || []);
+      regionTitle.textContent = name === "__all__" ? "全部地区" : name;
+      regionCount.textContent = people.length + " 人";
+      if (hint) hint.style.display = "none";
+      list.innerHTML = "";
+      if (!people.length) return;
+      people.forEach(function (p) {
+        var li = document.createElement("li");
+        var a = document.createElement("a");
+        a.href = "posts/" + p.no + "/";
+        a.textContent = p.name;
+        a.title = p.no;
+        li.appendChild(a);
+        var s = document.createElement("span");
+        s.className = "geo-list-tag";
+        s.textContent = p.prov;
+        li.appendChild(s);
+        list.appendChild(li);
+      });
+    }
+    showRegion("__all__");
+
+    // 绘制省份
+    var parts = [];
+    map.forEach(function (pr) {
+      var has = byProv[pr.n] ? byProv[pr.n].length : 0;
+      var cls = "geo-prov" + (has ? " geo-prov--has" : "");
+      parts.push('<path d="' + pr.p + '" class="' + cls + '" data-prov="' + pr.n + '"><title>' + pr.n + (has ? "：" + has + " 人" : "") + '</title></path>');
+    });
+    // 人员圆点：按省份中心堆叠（境外单列）
+    var placed = {};
+    geo.forEach(function (p) {
+      var key = p.prov;
+      placed[key] = (placed[key] || 0) + 1;
+      var off = (placed[key] - 1) * 0; // 同省复用一点，避免堆叠混乱
+      var cx = p.xy[0], cy = p.xy[1];
+      parts.push('<circle cx="' + cx + '" cy="' + cy + '" r="' + (p.prov === "境外" ? 7 : 6) + '" class="geo-dot' + (p.prov === "境外" ? " geo-dot--oversea" : "") + '" data-prov="' + p.prov + '"><title>' + p.name + "（" + p.prov + "）</title></circle>");
+    });
+    svg.innerHTML = parts.join("");
+
+    // hover 交互
+    var regions = Array.prototype.slice.call(svg.querySelectorAll("[data-prov]"));
+    regions.forEach(function (el) {
+      el.addEventListener("mouseenter", function () { showRegion(el.getAttribute("data-prov")); });
+      el.addEventListener("focus", function () { showRegion(el.getAttribute("data-prov")); });
+    });
+    svg.addEventListener("mouseleave", function () { showRegion("__all__"); });
+  }
+  drawMap();
+
   /* ---------- 阅读进度条 ---------- */
   var bar = document.getElementById("progress");
   if (bar) {

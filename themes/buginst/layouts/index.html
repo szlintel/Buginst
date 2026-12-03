@@ -37,6 +37,27 @@
   </div>
 </section>
 
+<section class="geo" aria-labelledby="geoTitle">
+  <div class="growth-head">
+    <h2 id="geoTitle" class="growth-title">案件地理分布</h2>
+    <span class="growth-note">按案件关联地（任职地 / 案发地）标注，非籍贯 · 鼠标悬停查看人员</span>
+  </div>
+  <div class="geo-body">
+    <div class="geo-map" id="geoMap" role="img" aria-label="中国地图，按案件关联地标注涉案人员分布">
+      <svg id="geoSvg" viewBox="0 0 1000 760" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+    </div>
+    <div class="geo-side">
+      <div class="geo-side-head">
+        <h3 id="geoRegionTitle">全部地区</h3>
+        <span id="geoRegionCount"></span>
+      </div>
+      <p class="geo-side-hint" id="geoDefaultHint">将鼠标移到地图上的省份或圆点，查看该地区关联的涉案人员。</p>
+      <ul class="geo-list" id="geoList"></ul>
+    </div>
+  </div>
+  <p class="geo-footnote">标注口径：以档案中可识别的案件关联地（任职单位所在地、案发地或集团案案发区域）归类，并非籍贯或户籍地；无明确地名者不参与标注。数据来源于公开司法记录。</p>
+</section>
+
 <section class="index">
   <div class="toolbar">
     <div class="search-wrap">
