@@ -23,6 +23,20 @@
   </div>
 </section>
 
+<section class="growth" aria-labelledby="growthTitle">
+  <div class="growth-head">
+    <h2 id="growthTitle" class="growth-title">建档数据增长</h2>
+    <span class="growth-note">按判决日期累计 · 数据随每日采集更新</span>
+  </div>
+  <div class="growth-chart" id="growthChart" role="img" aria-label="按判决日期累计的建档数量增长曲线">
+    <svg id="growthSvg" viewBox="0 0 1000 260" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+  </div>
+  <div class="growth-legend">
+    <span><i class="lg-line"></i>累计建档数</span>
+    <span class="growth-legend-meta" id="growthMeta"></span>
+  </div>
+</section>
+
 <section class="index">
   <div class="toolbar">
     <div class="search-wrap">
@@ -75,7 +89,7 @@
       {{ else if in $c "食品" }}{{ $chg = "food" }}
       {{ else if or (in $c "故意杀人") (in $c "故意伤害") (in $c "抢劫") (in $c "绑架") (in $c "寻衅滋事") (in $c "聚众斗殴") (in $c "危害公共安全") (in $c "虐待被监管人") }}{{ $chg = "violence" }}
       {{ end }}
-      <tr class="case-row" data-cat="{{ $cat }}" data-chg="{{ $chg }}" data-search="{{ .Params.name }} {{ .Params.identity }} {{ .Params.charges }} {{ .Params.archiveno }} {{ .Params.status }}">
+      <tr class="case-row" data-cat="{{ $cat }}" data-chg="{{ $chg }}" data-date='{{ .Date.Format "2006-01-02" }}' data-search="{{ .Params.name }} {{ .Params.identity }} {{ .Params.charges }} {{ .Params.archiveno }} {{ .Params.status }}">
         <td class="col-no mono">{{ .Params.archiveno }}</td>
         <td class="c-name">
           <a href="{{ .RelPermalink }}"><b>{{ .Params.name }}</b></a>

@@ -206,6 +206,23 @@ table.profile .hl{color:var(--red-deep);font-family:var(--serif);font-size:1.02r
 .foot-col p{font-size:.9rem;color:var(--muted);line-height:1.8}
 .foot-meta{font-size:.82rem;color:var(--muted);padding:1rem 0 1.6rem;border-top:1px solid var(--rule)}
 
+/* ---------- 建档增长曲线 ---------- */
+.growth{margin:0 0 2rem;background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);padding:1.4rem 1.5rem 1.1rem;box-shadow:var(--shadow)}
+.growth-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:.9rem}
+.growth-title{font-family:var(--serif);font-size:1.25rem;font-weight:800;color:var(--ink)}
+.growth-note{font-size:.8rem;color:var(--muted)}
+.growth-chart{width:100%;overflow:hidden}
+.growth-chart svg{width:100%;height:auto;display:block}
+.growth-chart .g-grid{stroke:var(--rule);stroke-width:1;stroke-dasharray:3 4}
+.growth-chart .g-axis{fill:var(--muted);font-size:13px;font-family:var(--sans)}
+.growth-chart .g-line{fill:none;stroke:var(--red);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.growth-chart .g-dot{fill:var(--surface);stroke:var(--red);stroke-width:2}
+.growth-chart .g-total{fill:var(--red-deep);font-size:20px;font-weight:800;font-family:var(--serif)}
+.growth-legend{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:.4rem;font-size:.82rem;color:var(--muted)}
+.growth-legend>span{display:inline-flex;align-items:center;gap:.5rem}
+.lg-line{display:inline-block;width:20px;height:3px;border-radius:2px;background:var(--red)}
+.growth-legend-meta{font-variant-numeric:tabular-nums}
+
 /* ---------- 响应式 ---------- */
 @media (max-width:760px){
   .meta-panel{grid-template-columns:1fr}
@@ -218,6 +235,8 @@ table.profile .hl{color:var(--red-deep);font-family:var(--serif);font-size:1.02r
   .charge-tag{font-size:.82rem;white-space:normal;word-break:break-word}
   .hero{padding-top:2rem}
   .brand-sub{display:none}
+  .growth{padding:1.1rem 1rem .8rem}
+  .growth-chart .g-axis{font-size:16px}
 }
 @media (max-width:520px){
   .col-no{display:none}
@@ -228,5 +247,6 @@ table.profile .hl{color:var(--red-deep);font-family:var(--serif);font-size:1.02r
 /* ---------- 打印 ---------- */
 @media print{
   .site-header,.progress,.post-nav,.back,.theme-toggle{display:none}
+  .growth{box-shadow:none}
   body{background:#fff}
 }
