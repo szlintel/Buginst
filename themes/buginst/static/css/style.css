@@ -314,11 +314,27 @@ table.profile .hl{color:var(--red-deep);font-family:var(--serif);font-size:1.02r
 }
 
 /* ---------- 响应式 ---------- */
+/* 平板/中屏：页脚两栏文字过窄 → 改堆叠；详情页元信息收窄 */
+@media (max-width:1100px){
+  .footer-inner{grid-template-columns:1fr;gap:1.6rem;padding:2.4rem 0 1.4rem}
+  .foot-col p{max-width:60rem}
+  .meta-panel{grid-template-columns:180px 1fr;gap:1.2rem}
+  .article{padding:0 .4rem}
+}
+@media (max-width:900px){
+  .article{max-width:none;margin:1.5rem auto 2.6rem}
+  .hero-split{grid-template-columns:1fr;gap:1.6rem}
+  .hero-left{max-width:none}
+  .stats--stack{grid-template-columns:repeat(3,1fr)}
+}
+
 @media (max-width:760px){
-  .meta-panel{grid-template-columns:1fr}
+  .meta-panel{grid-template-columns:1fr;gap:1.2rem}
   .mugshot{max-width:240px}
-  .footer-inner{grid-template-columns:1fr;gap:1.4rem}
+  .footer-inner{grid-template-columns:1fr;gap:1.4rem;padding:2rem 0 1.2rem}
+  .foot-col p{line-height:1.95}
   .post-nav{grid-template-columns:1fr}
+  .pn--next{text-align:left}
   .col-status{display:none}
   .case-table thead .col-status{display:none}
   .col-charges{min-width:0;width:auto}
@@ -334,6 +350,17 @@ table.profile .hl{color:var(--red-deep);font-family:var(--serif);font-size:1.02r
   .geo-list{max-height:320px}
   .hero-split{grid-template-columns:1fr;gap:1.4rem;padding:2rem 0 1.4rem}
   .stats--stack{grid-template-columns:1fr 1fr}
+  /* 详情页：长内容不溢出 */
+  .a-title{font-size:clamp(1.8rem,7vw,2.4rem);overflow-wrap:anywhere}
+  .a-case{font-size:1rem;overflow-wrap:anywhere}
+  .profile{width:100%;table-layout:fixed}
+  .profile th{width:5.2em;white-space:nowrap}
+  .profile td{overflow-wrap:anywhere;word-break:break-word}
+  .prose{font-size:1rem;line-height:1.9}
+  .prose table{display:block;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .prose table th{white-space:nowrap}
+  .sources{padding:1rem 1.1rem}
+  .sources li{overflow-wrap:anywhere;word-break:break-all;font-size:.9rem}
   .modal-dialog--wide{width:100%}
   .modal-frame{height:60vh}
   .modal{padding:.8rem}
@@ -342,6 +369,19 @@ table.profile .hl{color:var(--red-deep);font-family:var(--serif);font-size:1.02r
   .col-no{display:none}
   .case-table thead .col-no{display:none}
   .stats .stat{flex:1 1 44%}
+  .stats--stack{grid-template-columns:1fr 1fr}
+  .wrap{padding:0 1rem}
+  .article{padding:0}
+  .a-title{font-size:1.7rem}
+  .a-badges{gap:.35rem}
+  .badge-no,.badge-status{font-size:.72rem}
+  .mugshot{max-width:180px}
+  .profile th{width:4.8em;font-size:.85rem}
+  .profile td{font-size:.9rem}
+  .prose h2{font-size:1.2rem}
+  .post-nav{gap:.6rem}
+  .foot-meta{font-size:.78rem}
+  .modal-list{grid-template-columns:1fr 1fr;padding:.5rem 1rem 1rem}
 }
 
 /* ---------- 打印 ---------- */
