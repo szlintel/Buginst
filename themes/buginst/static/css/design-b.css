@@ -1,0 +1,69 @@
+/* ============================================================
+   设计 B · 典籍档案风（宣纸暖白 + 暗金 · 正式出版物感）
+   权威感来自庄重、典籍、出版感
+   ============================================================ */
+:root,[data-theme="light"]{
+  --paper:#f6f1e6; --surface:#fffcf4; --surface-2:#f0e9d9; --desk:#e9e0cc;
+  --ink:#1d1a15; --ink-2:#3d372d; --muted:#7d735f;
+  --rule:#d9cdb4; --rule-strong:#b8a984;
+  --red:#8a6d3b; --red-deep:#6f5530; --red-tint:rgba(138,109,59,.08); --red-tint-2:rgba(138,109,59,.16);
+  --mug-bg:#e6dcc6; --mug-fg:#a99b7d;
+  --serif:"Songti SC","Noto Serif CJK SC","Source Han Serif SC","Noto Serif SC","SimSun","STSong",serif;
+  --radius:4px;
+  --shadow:0 1px 2px rgba(60,50,30,.06),0 10px 34px rgba(60,50,30,.08);
+}
+[data-theme="dark"]{
+  --paper:#1a1710; --surface:#221e15; --surface-2:#2b261a; --desk:#141109;
+  --ink:#f0e8d6; --ink-2:#d4c9ad; --muted:#a89b7d;
+  --rule:#3d3625; --rule-strong:#584e36;
+  --red:#c9a55f; --red-deep:#e0be7d; --red-tint:rgba(201,165,95,.12); --red-tint-2:rgba(201,165,95,.2);
+}
+/* 头部：典籍铭牌 */
+.site-header{background:color-mix(in srgb,var(--paper) 94%,transparent)}
+.brand-mark{background:var(--red);color:#fff;border-radius:2px;font-family:var(--serif)}
+.brand-title{font-family:var(--serif);font-weight:800;letter-spacing:.06em}
+.site-nav a.active{color:var(--red)}
+/* 标题：宋体、加大、金线装饰 */
+.hero-title,.a-title,.growth-title,.analysis-hero .hero-title,.growth-head h2{
+  font-family:var(--serif);font-weight:900;letter-spacing:.04em;
+}
+.hero-title{position:relative;padding-bottom:.5rem}
+.hero-title:after{content:"";position:absolute;left:0;bottom:0;width:72px;height:3px;background:var(--red)}
+.hero-kicker{color:var(--red);letter-spacing:.2em}
+/* 统计：铭牌卡片、金边 */
+.stats,.stats--stack{background:var(--rule)}
+.stat{background:var(--surface);border-top:3px double var(--red)}
+.stat b{font-family:var(--serif);font-weight:800;color:var(--ink)}
+.stat-death b{color:var(--red)}
+/* 曲线图：金色线条 */
+.g-line{stroke:var(--red);stroke-width:2.4}
+.g-dot{fill:var(--surface)}
+.g-total{fill:var(--red-deep);font-family:var(--serif)}
+/* 地图：暖金 */
+.geo-prov{fill:#e9dfc8;stroke:var(--surface)}
+.geo-prov--has{fill:rgba(138,109,59,.3);stroke:var(--red)}
+.geo-prov:hover{fill:var(--red)}
+.geo-dot{fill:var(--red);stroke:var(--surface)}
+.geo-dot--oversea{fill:var(--red-deep)}
+/* 表格：出版物式 */
+.case-table{background:var(--surface)}
+.case-table thead th{background:var(--surface-2);font-family:var(--serif);letter-spacing:.1em;color:var(--red-deep)}
+.c-name b{font-family:var(--serif);font-weight:800}
+.tag,.charge-tag{font-family:var(--serif)}
+/* 文章页 */
+.article-head{border-bottom:3px double var(--red)}
+.a-title{font-family:var(--serif);letter-spacing:.05em}
+table.profile th{background:var(--surface-2);font-family:var(--serif);color:var(--red-deep)}
+table.profile .hl{font-family:var(--serif);color:var(--red)}
+.prose h2{border-left-color:var(--red);font-family:var(--serif)}
+.prose p{letter-spacing:.02em}
+.sources{border-left:4px solid var(--red)}
+/* 弹窗 */
+.modal-dialog{border:1px solid var(--rule-strong);border-radius:4px}
+.modal-head{border-bottom:2px solid var(--red)}
+.modal-head h3{font-family:var(--serif);letter-spacing:.06em}
+.modal-person{background:var(--surface-2);border-radius:3px;font-family:var(--serif)}
+.modal-person:hover{background:var(--red);color:#fff}
+/* 页脚 */
+.site-footer{border-top:3px double var(--rule-strong)}
+.foot-col h3{font-family:var(--serif);color:var(--red-deep);letter-spacing:.08em}

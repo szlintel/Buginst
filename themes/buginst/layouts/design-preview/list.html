@@ -1,0 +1,119 @@
+{{ define "main" }}
+<!-- 设计切换器（仅预览页） -->
+<div class="design-switcher" id="designSwitcher">
+  <span class="ds-label">设计备选</span>
+  <button type="button" class="ds-btn" data-design="base">当前版</button>
+  <button type="button" class="ds-btn active" data-design="a">设计 A · 冷峻司法数据</button>
+  <button type="button" class="ds-btn" data-design="b">设计 B · 典籍档案</button>
+  <span class="ds-hint">点上方按钮实时切换 · 满意哪套告诉我</span>
+</div>
+<style>
+.design-switcher{position:sticky;top:64px;z-index:90;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.7rem 1rem;margin:0 0 1.2rem;background:var(--surface);border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow)}
+.ds-label{font-family:var(--serif);font-weight:800;color:var(--red-deep);margin-right:.3rem}
+.ds-btn{padding:.38rem .8rem;border:1px solid var(--rule-strong);border-radius:20px;background:var(--surface-2);color:var(--ink-2);font-size:.82rem;cursor:pointer}
+.ds-btn.active{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.ds-hint{font-size:.75rem;color:var(--muted);margin-left:auto}
+@media(max-width:760px){.ds-hint{display:none}.design-switcher{top:60px}}
+</style>
+<script>
+(function(){
+  var cur="a";
+  function apply(d){
+    cur=d;
+    var link=document.getElementById("designCss");
+    if(d==="base"){ if(link) link.remove(); }
+    else{
+      if(!link){link=document.createElement("link");link.id="designCss";link.rel="stylesheet";document.head.appendChild(link);}
+      link.href="{{ "/css/design-" | relURL }}"+d+".css";
+    }
+    document.querySelectorAll(".ds-btn").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-design")===d);});
+  }
+  document.addEventListener("DOMContentLoaded",function(){
+    document.querySelectorAll(".ds-btn").forEach(function(b){b.addEventListener("click",function(){apply(b.getAttribute("data-design"));});});
+    apply(cur);
+  });
+})();
+</script>
+
+{{ $pages := .Site.RegularPages.ByWeight }}
+{{ $death := 0 }}{{ $fixed := 0 }}{{ $life := 0 }}{{ $term := 0 }}
+{{ range $pages }}
+  {{ $s := .Params.sentence }}
+  {{ if in $s "立即执行" }}{{ $death = add $death 1 }}
+  {{ else if in $s "死缓" }}{{ $fixed = add $fixed 1 }}
+  {{ else if in $s "无期" }}{{ $life = add $life 1 }}
+  {{ else if in $s "有期" }}{{ $term = add $term 1 }}
+  {{ end }}
+{{ end }}
+
+<!-- 首屏：左标题+数据总结，右增长曲线 -->
+<section class="hero-split">
+  <div class="hero-left">
+    <div class="hero-kicker"><span class="dot"></span>CRIMINAL ARCHIVE · 数据观察</div>
+    <h1 class="hero-title">虫害分析</h1>
+    <p class="hero-lead">对入库档案的建档增长与案件关联地分布作可视化呈现。全部数据来源于公开司法记录，随每日采集更新。</p>
+    <div class="stats stats--stack">
+      <div class="stat"><b>{{ len $pages }}</b><span>建档总数</span></div>
+      <div class="stat stat-death"><b>{{ $death }}</b><span>死刑（立即执行）</span></div>
+      <div class="stat"><b>{{ $fixed }}</b><span>死缓</span></div>
+      <div class="stat"><b>{{ $life }}</b><span>无期徒刑</span></div>
+      <div class="stat"><b>{{ $term }}</b><span>有期徒刑</span></div>
+    </div>
+    <p class="hero-cue">点击地图省份查看该地涉案人员 →</p>
+  </div>
+  <div class="hero-right">
+    <div class="growth-card">
+      <div class="growth-head">
+        <h2 id="growthTitle" class="growth-title">建档数据增长</h2>
+        <span class="growth-note">按判决日期累计</span>
+      </div>
+      <div class="growth-chart" id="growthChart" role="img" aria-label="按判决日期累计的建档数量增长曲线">
+        <svg id="growthSvg" viewBox="0 0 1000 260" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+      </div>
+      <div class="growth-legend">
+        <span><i class="lg-line"></i>累计建档数</span>
+        <span class="growth-legend-meta" id="growthMeta"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 第二屏：案件地理分布 -->
+<section class="geo" aria-labelledby="geoTitle">
+  <div class="growth-head">
+    <h2 id="geoTitle" class="growth-title">案件地理分布</h2>
+    <span class="growth-note">按案件关联地（任职地 / 案发地）标注，非籍贯 · 悬停查看、点击展开人员</span>
+  </div>
+  <div class="geo-body--solo">
+    <div class="geo-map" id="geoMap" role="img" aria-label="中国地图，按案件关联地标注涉案人员分布">
+      <svg id="geoSvg" viewBox="0 0 1000 912" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+      <div class="geo-tooltip" id="geoTooltip" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="geo-footnote">标注口径：以档案中可识别的案件关联地（任职单位所在地、案发地或集团案案发区域）归类，并非籍贯或户籍地；无明确地名者不参与标注。数据来源于公开司法记录。</p>
+</section>
+
+<!-- 弹窗：省份人员列表 / 档案详情 -->
+<div class="modal" id="geoModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-close" type="button" data-close aria-label="关闭">×</button>
+    <div class="modal-head">
+      <h3 id="modalTitle">地区人员</h3>
+      <span id="modalCount"></span>
+    </div>
+    <ul class="modal-list" id="modalList"></ul>
+  </div>
+</div>
+<div class="modal" id="detailModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-dialog modal-dialog--wide" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <button class="modal-close" type="button" data-close aria-label="关闭">×</button>
+    <div class="modal-head">
+      <h3 id="detailTitle">档案详情</h3>
+      <a class="modal-open-link" id="detailLink" href="#" target="_blank" rel="noopener">在新页打开 ↗</a>
+    </div>
+    <div class="modal-detail" id="detailBody"><p class="modal-loading">正在载入档案…</p></div>
+  </div>
+</div>
+{{ end }}

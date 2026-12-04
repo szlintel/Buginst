@@ -1,0 +1,60 @@
+/* ============================================================
+   设计 A · 冷峻司法数据风（深蓝暗色 · 数据终端感）
+   权威感来自冷峻、克制、数据化
+   ============================================================ */
+:root,[data-theme="light"],[data-theme="dark"]{
+  --paper:#0d1117; --surface:#161b22; --surface-2:#1c2430; --desk:#090c11;
+  --ink:#e6edf3; --ink-2:#b1bac4; --muted:#8b949e;
+  --rule:#30363d; --rule-strong:#484f58;
+  --red:#58a6ff; --red-deep:#79c0ff; --red-tint:rgba(88,166,255,.10); --red-tint-2:rgba(88,166,255,.18);
+  --mug-bg:#1c2430; --mug-fg:#39424e;
+  --serif:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --mono:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+  --radius:6px;
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 12px 40px rgba(0,0,0,.45);
+}
+/* 站点头部 */
+.site-header{background:rgba(13,17,23,.9)}
+.brand-mark{background:var(--red);color:#06121f;border-radius:5px}
+.site-nav a.active{color:var(--red)}
+/* 标题：无衬线、紧字距 */
+.hero-title,.a-title,.growth-title,.analysis-hero .hero-title,.growth-head h2{
+  font-family:var(--sans);font-weight:800;letter-spacing:-.025em;
+}
+.hero-title{text-shadow:0 0 28px rgba(88,166,255,.18)}
+.hero-kicker{color:var(--red);letter-spacing:.22em}
+/* 统计：仪表盘卡片 */
+.stats,.stats--stack{background:var(--rule)}
+.stat{background:var(--surface);border-top:2px solid var(--red)}
+.stat b{font-family:var(--mono);font-weight:700;color:var(--red);font-variant-numeric:tabular-nums}
+.stat-death b{color:#f85149}
+/* 曲线图 */
+.g-line{stroke:var(--red);stroke-width:2.2}
+.g-dot{fill:var(--desk)}
+.g-total{fill:var(--red);font-family:var(--mono)}
+/* 地图 */
+.geo-prov{fill:#1a2230;stroke:#0d1117}
+.geo-prov--has{fill:rgba(88,166,255,.28);stroke:var(--red)}
+.geo-prov:hover{fill:var(--red)}
+.geo-dot{fill:var(--red);stroke:#06121f}
+.geo-dot--oversea{fill:#f85149}
+/* 档案表格 */
+.case-table{background:var(--surface)}
+.case-table thead th{background:var(--surface-2);letter-spacing:.08em;font-family:var(--sans)}
+.c-name b{font-family:var(--sans);font-weight:700}
+.tag,.charge-tag{font-family:var(--mono);border-radius:4px}
+/* 文章页 */
+.article-head{border-bottom:2px solid var(--red)}
+table.profile th{background:var(--surface-2);font-family:var(--sans);color:var(--muted)}
+table.profile .hl{font-family:var(--mono);color:var(--red)}
+.prose h2{border-left-color:var(--red);font-family:var(--sans)}
+.sources{border-left-color:var(--red)}
+/* 弹窗 */
+.modal-dialog{border:1px solid var(--rule-strong)}
+.modal-head{border-bottom-color:var(--red)}
+.modal-person{background:var(--surface-2);border-radius:4px}
+.modal-person:hover{background:var(--red);color:#06121f}
+/* 页脚 */
+.site-footer{border-top-color:var(--rule-strong)}
+.foot-col h3{font-family:var(--sans);color:var(--red)}

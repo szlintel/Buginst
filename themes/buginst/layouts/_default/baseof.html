@@ -26,6 +26,7 @@
     <nav class="site-nav">
       <a href="{{ "/" | relURL }}"{{ if .IsHome }} class="active"{{ end }}>虫害分析</a>
       <a href="{{ "/archives/" | relURL }}"{{ if eq .Section "archives" }} class="active"{{ end }}>档案索引</a>
+      <a href="{{ "/design-preview/" | relURL }}"{{ if eq .Section "design-preview" }} class="active"{{ end }}>设计预览</a>
       <a href="#about">关于本库</a>
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换明暗主题" title="切换主题（自动 / 亮 / 暗）">
         <span id="themeIcon">◐</span>
@@ -52,7 +53,7 @@
   <div class="wrap foot-meta">人型害虫观察站 · {{ now.Format "2006年01月02日" }}更新 · 共 {{ len .Site.RegularPages }} 份档案</div>
 </footer>
 
-{{ if or .IsHome (eq .Section "analysis") }}
+{{ if or .IsHome (eq .Section "analysis") (eq .Section "design-preview") }}
 <script src="{{ "js/china-paths.js" | relURL }}" defer></script>
 <script src="{{ "js/geo-data.js" | relURL }}" defer></script>
 <script src="{{ "js/growth-data.js" | relURL }}" defer></script>
